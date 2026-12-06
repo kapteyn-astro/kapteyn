@@ -413,8 +413,13 @@ NI_GeometricTransform(PyArrayObject *input, int (*map)(maybelong*, double*,
     }
 
     filter_size = 1;
-    for(jj = 0; jj < irank; jj++)
+    for(jj = 0; jj < irank; jj++) {
+        if (filter_size > PY_SSIZE_T_MAX / ((order + 1) * irank * (maybelong)sizeof(maybelong))) {
+            PyErr_NoMemory();
+            goto exit;
+        }
         filter_size *= order + 1;
+    }
     idxs = (maybelong*)malloc(filter_size * sizeof(idxs));
     if (!idxs) {
         PyErr_NoMemory();
